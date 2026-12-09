@@ -4,6 +4,26 @@ All notable changes to `wows-minimap-renderer` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **Patch 15.11 replays could not be rendered at all.** Requires
+  `wows-replay-parser` 0.1.7. 15.11 (build 13699633) is the third patch
+  running whose gamedata shipped an unusable `arena_key_maps.json`, and the
+  first where the parser's own fallback table was stale enough to crash on
+  it: `parse_ship_config` got the dict-valued `shipComponents` where
+  `shipConfigDump` used to be and raised `TypeError: a bytes-like object is
+  required, not 'dict'`.
+
+  Nothing in the renderer was wrong, and nothing here changes — but the
+  renderer is where users met the failure, so it is recorded here too. The
+  parser now picks the arena key layout by validating it against the
+  replay's own JSON header instead of trusting the gamedata file, and the
+  corrected map is published at gamedata tag `v13699633`.
+
+  Production was never affected: its gamedata submodule had never fetched
+  the `v13699633` tag (the `:ro` mount in `docker-compose.yml` blocks
+  `git fetch` from writing `FETCH_HEAD`), so closest-tag substitution served
+  15.10 data, whose key map happens to match the 15.11 wire exactly.
+
 ## [0.4.0] — 2026-11-18
 
 ### Fixed

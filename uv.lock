@@ -1183,7 +1183,7 @@ wheels = [
 
 [[package]]
 name = "wows-minimap-renderer"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
@@ -1219,7 +1219,7 @@ requires-dist = [
     { name = "pycairo", specifier = ">=1.26" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "rich", specifier = ">=15.0.0" },
-    { name = "wows-replay-parser", specifier = ">=0.1.6" },
+    { name = "wows-replay-parser", specifier = ">=0.1.7" },
 ]
 
 [package.metadata.requires-dev]
@@ -1232,16 +1232,16 @@ dev = [
 
 [[package]]
 name = "wows-replay-parser"
-version = "0.1.6"
+version = "0.1.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "construct" },
     { name = "lxml" },
     { name = "pycryptodome" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5a/41/a5056a4fce31735addf9815d22b3c9ad217559fca56640571903594a5fca/wows_replay_parser-0.1.6.tar.gz", hash = "sha256:bd7270366bd17afd3050d5c2ac60378eb622a645acd7edd36c146bfb19b20653", size = 266997, upload-time = "2026-11-18T15:08:02.643Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0a/fe/76609078097c7d809ee968803f9deb56c447e406003b7527c883a581802a/wows_replay_parser-0.1.7.tar.gz", hash = "sha256:8c8c07c3badbbc517597d977a7821ed79043d941bba2e4eb1efb1301b4729ec9", size = 271531, upload-time = "2026-12-09T14:39:31.91Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5c/7a/ad8ea1e3bd09ca667b45385936295f6af79e39f4272fd62a39d43c725604/wows_replay_parser-0.1.6-py3-none-any.whl", hash = "sha256:933caea6d7183bb6b470b79fb69a5027a4a76dba2b9103b83ad15187d4fa1307", size = 154141, upload-time = "2026-11-18T15:08:01.143Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/54/602f81694b385e3c68f0b4d8276230a2a72973abc5345cc4a4b23ee8dd1a/wows_replay_parser-0.1.7-py3-none-any.whl", hash = "sha256:a4853314403ab27e1fb419a9c2eb7c9fe38f29fabf86274baaf61681af148615", size = 156301, upload-time = "2026-12-09T14:39:30.695Z" },
 ]
 
 [[package]]
