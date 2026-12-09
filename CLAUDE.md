@@ -126,7 +126,7 @@ Note: layer 4 (`weather`) and layer 6 (`trails`) are omitted in `render_quick.py
 ```toml
 [project]
 dependencies = [
-    "wows-replay-parser>=0.1.4", # The replay parser, from PyPI
+    "wows-replay-parser>=0.1.7", # The replay parser, from PyPI
     "pycairo>=1.26",             # Cairo vector graphics (2D rendering)
     "av>=17.0.1",                # PyAV — in-process H.264 encoder (bundles FFmpeg libs)
     "numpy>=2.0",                # BGRA buffer view for PyAV VideoFrame.from_ndarray
