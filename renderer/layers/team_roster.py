@@ -21,11 +21,14 @@ _SPECIES_TO_ICON: dict[str, str] = {
     "Auxiliary": "auxiliary",
 }
 
-# Consumable display order (most important first)
+# Consumable display order (most important first).
+# 15.11 (build 13699633) renamed two consumableType strings; both
+# spellings appear here so the ordering survives either gamedata version.
 _CONS_ORDER = [
     "crashCrew", "rls", "sonar", "hydrophone", "smokeGenerator",
-    "speedBoosters", "artilleryBoosters", "scout", "airDefenseDisp",
-    "torpedoReloader", "hangarBooster", "submarineLocator",
+    "speedBoosters", "speed_booster", "artilleryBoosters", "scout",
+    "airDefenseDisp", "torpedoReloader", "ta_reloader", "hangarBooster",
+    "submarineLocator",
 ]
 
 
