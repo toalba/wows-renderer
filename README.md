@@ -545,7 +545,9 @@ docker compose logs -f
 
 The docker-compose setup includes:
 - `wows-gamedata` mounted read-only for git archive extraction
-- `.git/modules/wows-gamedata` mounted for tag access in the container
+- `.git/modules/wows-gamedata` mounted **read-write** for tag access — `git
+  fetch` writes `FETCH_HEAD`, refs and objects inside the gitdir, so a `:ro`
+  mount here disables automatic tag pickup entirely
 - `gamedata-cache` named volume for persistent version caches across restarts
 - `prometheus` + `grafana` sidecars for metrics (see below)
 
@@ -612,10 +614,21 @@ When a new WoWs patch releases, update the gamedata submodule:
 
 ```bash
 cd wows-gamedata
-git fetch --tags
+git fetch --tags --force --prune
 cd ..
 git submodule update --remote wows-gamedata
 ```
+
+`--force` matters: the gamedata pipeline sometimes **re-creates** an existing
+version tag with corrected content, and a plain `git fetch --tags` refuses to
+move a tag it already has (`would clobber existing tag`) and exits non-zero,
+failing the whole fetch. The bot does this fetch itself on startup; run it by
+hand only when the container cannot reach the remote.
+
+After a tag moves, the per-version cache detects the drift (`Cache for vNNN is
+stale: tag … moved from … — rebuilding`) and rebuilds in a few seconds. Seeing
+`All caches up to date` immediately after a re-tag means the fetch did not
+land — check `git rev-parse <tag>` against the remote before trusting it.
 
 The renderer automatically detects the replay's game version and builds a version-specific cache on first render. No code changes needed — entity definitions are loaded dynamically from `.def` files, and GameParams data is decoded from `GameParams.data`.
 
