@@ -1071,20 +1071,36 @@ def resolve_for_replay(
 def populate_all_caches(
     gamedata_repo: Path,
     cache_root: Path | None = None,
+    *,
+    fetch: bool = True,
 ) -> list[str]:
     """Populate caches for all version tags in the gamedata repo.
 
-    Skips versions that already have a ``.ready`` sentinel.
+    Skips versions that already have a ``.ready`` sentinel *and* still match
+    the commit their sentinel records.
+
+    Fetches tags first. This is the only place that fetches unconditionally,
+    and it is what makes re-created tags recoverable without operator
+    intervention: ``resolve_source_tag`` fetches only when an exact tag is
+    *missing*, so a tag that exists locally but has moved upstream would
+    otherwise never be re-read, and ``_cache_is_current`` would keep
+    comparing the stale local commit against itself and report success. The
+    fetch is best-effort — an offline box with the right tags already local
+    keeps working, it just logs a warning.
 
     Args:
         gamedata_repo: Path to the wows-gamedata git repo root.
         cache_root: Override cache directory.
+        fetch: Set False to skip the tag fetch (tests, offline operation).
 
     Returns:
         List of build IDs that were newly populated.
     """
     if cache_root is None:
         cache_root = _DEFAULT_CACHE_ROOT
+
+    if fetch:
+        _fetch_tags(gamedata_repo)
 
     all_builds = _list_all_tags(gamedata_repo)
     if not all_builds:

@@ -21,6 +21,15 @@ All notable changes to `wows-minimap-renderer` are documented here.
   rewrites the remote to anonymous HTTPS via `GIT_CONFIG_*` env vars — the
   gamedata repo is public and the container only reads. The rewrite is
   container-local, so the shared gitdir keeps its SSH remote for host pushes.
+
+- **Re-created gamedata tags are now picked up automatically.**
+  `populate_all_caches()` (the bot's startup task) fetches tags before
+  checking sentinels. Previously the only fetch lived in
+  `resolve_source_tag`, which fires only when an exact tag is *missing* — a
+  tag that existed locally but had moved upstream never triggered one, so
+  `_cache_is_current` compared the stale local commit against itself and
+  logged `All caches up to date` against gamedata the box had never
+  downloaded. Pass `fetch=False` to skip the network.
 - **Patch 15.11 replays could not be rendered at all.** Requires
   `wows-replay-parser` 0.1.7. 15.11 (build 13699633) is the third patch
   running whose gamedata shipped an unusable `arena_key_maps.json`, and the
