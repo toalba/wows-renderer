@@ -186,3 +186,49 @@ def test_fetch_tags_picks_up_recreated_tag(tmp_path: Path):
 
     assert _fetch_tags(clone) is True
     assert _tag_commit(clone, "v100") == fixed
+
+
+def test_populate_all_caches_fetches_before_checking(tmp_path: Path, monkeypatch):
+    """Startup must fetch, or a re-created tag is never noticed.
+
+    ``resolve_source_tag`` fetches only when an exact tag is *missing*. A tag
+    that exists locally but has moved upstream therefore never triggers a
+    fetch there, and ``_cache_is_current`` compares the stale local commit
+    against itself and reports the cache current — which is exactly how a
+    deploy logged ``All caches up to date`` against corrected gamedata it had
+    never downloaded. ``populate_all_caches`` is the one place that fetches
+    unconditionally, so that hole has to stay closed.
+    """
+    from renderer import gamedata_cache
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+
+    calls: list[Path] = []
+    monkeypatch.setattr(
+        gamedata_cache, "_fetch_tags",
+        lambda r: (calls.append(r), True)[1],
+    )
+    monkeypatch.setattr(gamedata_cache, "_list_all_tags", lambda r: [])
+
+    gamedata_cache.populate_all_caches(repo, tmp_path / "cache")
+    assert calls == [repo], "startup cache population must fetch tags first"
+
+    calls.clear()
+    gamedata_cache.populate_all_caches(repo, tmp_path / "cache", fetch=False)
+    assert calls == [], "fetch=False must skip the network entirely"
+
+
+def test_populate_all_caches_survives_failed_fetch(tmp_path: Path, monkeypatch):
+    """An offline box with the right tags already local must still work."""
+    from renderer import gamedata_cache
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+
+    monkeypatch.setattr(gamedata_cache, "_fetch_tags", lambda r: False)
+    monkeypatch.setattr(gamedata_cache, "_list_all_tags", lambda r: [])
+
+    assert gamedata_cache.populate_all_caches(repo, tmp_path / "cache") == []
