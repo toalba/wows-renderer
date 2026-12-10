@@ -5,6 +5,15 @@ All notable changes to `wows-minimap-renderer` are documented here.
 ## [Unreleased]
 
 ### Fixed
+- **Automatic gamedata tag fetching works again.** The gamedata gitdir was
+  mounted `:ro` in `docker-compose.yml`, so the startup `git fetch --tags
+  --force --prune` failed with `cannot open '…/FETCH_HEAD': Read-only file
+  system`. The container therefore never learned about new or re-created
+  version tags, and every gamedata correction needed a manual host-side fetch
+  before the per-version caches would rebuild — a silent failure that made
+  `All caches up to date` report success against a stale local tag. The gitdir
+  is now writable; the worktree stays read-only, since cache population uses
+  `git archive` and never touches the checkout.
 - **Patch 15.11 replays could not be rendered at all.** Requires
   `wows-replay-parser` 0.1.7. 15.11 (build 13699633) is the third patch
   running whose gamedata shipped an unusable `arena_key_maps.json`, and the

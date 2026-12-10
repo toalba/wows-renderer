@@ -10,8 +10,18 @@ services:
       # captured by `docker compose logs` as they happen, not at worker exit.
       PYTHONUNBUFFERED: "1"
     volumes:
+      # Worktree stays read-only: cache population extracts with `git archive`,
+      # which reads objects out of the gitdir and never touches the checkout.
       - ./wows-gamedata:/app/wows-gamedata:ro
-      - ./.git/modules/wows-gamedata:/app/.git/modules/wows-gamedata:ro
+      # The gitdir MUST be writable. `git fetch` writes FETCH_HEAD, refs/tags
+      # and new objects inside it; with `:ro` the fetch fails with
+      #   cannot open '/app/.git/modules/wows-gamedata/FETCH_HEAD':
+      #   Read-only file system
+      # which silently killed automatic tag pickup for months — every
+      # re-tagged gamedata version then needed a manual host-side
+      # `git fetch --tags --force --prune` before the per-version caches
+      # would rebuild.
+      - ./.git/modules/wows-gamedata:/app/.git/modules/wows-gamedata
       - gamedata-cache:/root/.cache/wows-gamedata
 
     # Both ports use `expose`, not `ports` — they are reachable from sibling
