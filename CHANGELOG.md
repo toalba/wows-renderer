@@ -14,6 +14,13 @@ All notable changes to `wows-minimap-renderer` are documented here.
   `All caches up to date` report success against a stale local tag. The gitdir
   is now writable; the worktree stays read-only, since cache population uses
   `git archive` and never touches the checkout.
+
+  A second, independent blocker surfaced once the mount was fixed: the runtime
+  image has no `ssh` binary and no deploy key, so fetching the SSH remote died
+  with `error: cannot run ssh: No such file or directory`. The container now
+  rewrites the remote to anonymous HTTPS via `GIT_CONFIG_*` env vars — the
+  gamedata repo is public and the container only reads. The rewrite is
+  container-local, so the shared gitdir keeps its SSH remote for host pushes.
 - **Patch 15.11 replays could not be rendered at all.** Requires
   `wows-replay-parser` 0.1.7. 15.11 (build 13699633) is the third patch
   running whose gamedata shipped an unusable `arena_key_maps.json`, and the

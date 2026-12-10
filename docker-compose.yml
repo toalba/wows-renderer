@@ -9,6 +9,22 @@ services:
       # Unbuffered stdout/stderr so worker (child-process) log lines are
       # captured by `docker compose logs` as they happen, not at worker exit.
       PYTHONUNBUFFERED: "1"
+      # Fetch gamedata over anonymous HTTPS instead of SSH. The submodule's
+      # recorded remote is `git@github.com:…`, but the runtime image has no
+      # `ssh` binary (`error: cannot run ssh: No such file or directory`) and
+      # no deploy key — so the startup tag fetch could never reach GitHub.
+      # wows-render-gamedata is public and the container only ever reads, so
+      # rewriting the URL is enough; no credentials are involved.
+      #
+      # Done with GIT_CONFIG_* rather than `git config` so the rewrite lives
+      # only inside the container: the gitdir is shared with the host, where
+      # the SSH remote is still wanted for pushes.
+      #
+      # If wows-render-gamedata is ever made private, this stops working and
+      # the image needs `openssh-client` plus a mounted deploy key instead.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: "url.https://github.com/.insteadOf"
+      GIT_CONFIG_VALUE_0: "git@github.com:"
     volumes:
       # Worktree stays read-only: cache population extracts with `git archive`,
       # which reads objects out of the gitdir and never touches the checkout.
